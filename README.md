@@ -10,8 +10,38 @@ Media pembelajaran inklusif untuk siswa rungu-netra: kartu cetak dipindai, diuba
 
 ## Menjalankan prototipe
 
-- **Tautan:** https://claude.ai/artifact/ASShK5M6MWocrByjMm2juv
-- **Berkas:** `palmoread-demo.html`, cukup buka di browser. Koneksi internet hanya dipakai untuk font.
+Prototipe berupa **satu berkas**: `palmoread-demo.html`. Tidak perlu instalasi, akun, atau internet.
+
+### Langkah
+
+1. Unduh `palmoread-demo.html` dan simpan di satu folder (bersama README ini).
+2. Klik dua kali berkasnya, atau klik kanan, **Open with**, lalu pilih **Chrome** atau **Edge**.
+3. Halaman tampil seperti layar ponsel di tengah browser. Untuk rekaman, kecilkan jendela hingga lebar ±400 px, atau tekan **F12**, lalu **Ctrl+Shift+M** (mode perangkat) dan pilih ukuran ponsel.
+4. Klik sekali di halaman agar suara getar aktif.
+
+### Membagikan ke anggota tim
+
+- Kirim berkas `palmoread-demo.html` lewat Google Drive, WhatsApp, atau Telegram. Isinya sudah lengkap.
+- Di ponsel: buka lewat file manager, pilih **Buka dengan Chrome**. Jangan lewat pratinjau bawaan aplikasi chat.
+
+### Opsional: server lokal
+
+Jika browser memblokir berkas lokal, jalankan di folder berkas (perlu Python):
+
+```
+python -m http.server 8000
+```
+
+Lalu buka `http://localhost:8000/palmoread-demo.html`.
+
+### Masalah umum
+
+| Masalah | Solusi |
+|---|---|
+| Tidak ada suara | Klik halaman sekali, cek tombol 🔊 di header, cek volume perangkat |
+| Tampilan kosong atau tidak bisa diklik | Buka dengan browser, bukan pratinjau editor atau aplikasi chat |
+| Huruf terlihat berbeda | Font diunduh dari internet. Saat offline tetap jalan memakai font bawaan |
+| Data rekap sisa latihan | Halaman Rekap, lalu **Reset data demo**, atau muat ulang halaman |
 
 | Menu | Fungsi |
 |---|---|
