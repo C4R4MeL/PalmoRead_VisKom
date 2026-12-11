@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>PalmoRead – Prototipe Demo</title>
+<meta name="claude:search" content="Prototipe demo PalmoRead untuk guru siswa rungu-netra. Ada pemindai kartu Alfabet, Angka, Hijaiyah, sarung tangan virtual lima motor getar, kuis tombol A/B, rekap nilai, dan mode demo otomatis. Semua perangkat disimulasikan.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9edf8;--ink:#101a4d;--navy:#0b1a6b;--card:#fff;--sub:#38406b;--gold:#f2c230;--ok:#1f7a45;--bad:#b83a27;--soft:#eef2ff;--hand:#e6ebfb;--line:#0b1a6b;--bd:#0b1a6b;--btn:#0b1a6b;--amp:3px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0f2a;--ink:#ffffff;--card:#161e4a;--sub:#c3ccf5;--ok:#5fd68f;--bad:#ff8a77;--soft:#1d2759;--hand:#2a3677;--line:#c3ccf5;--bd:#c3ccf5;--btn:#3d57e0}}
+:root[data-theme="dark"]{--bg:#0a0f2a;--ink:#ffffff;--card:#161e4a;--sub:#c3ccf5;--ok:#5fd68f;--bad:#ff8a77;--soft:#1d2759;--hand:#2a3677;--line:#c3ccf5;--bd:#c3ccf5;--btn:#3d57e0}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Atkinson Hyperlegible',system-ui,sans-serif;display:flex;justify-content:center;align-items:center}
+.phone{width:min(390px,100%);height:min(800px,100%);background:var(--soft);border-radius:28px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 40px #0b1a6b33}
+header{background:#0b1a6b;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+header h1{font-size:18px;margin:0}.hr{display:flex;gap:8px;align-items:center}
+.sim{font-size:13px;background:var(--gold);color:#241c00;padding:3px 8px;border-radius:99px;font-weight:700}
+#snd{padding:4px 10px;min-height:0;background:#ffffff33;font-size:16px}
+main{flex:1;overflow:auto;padding:14px}
+.screen{display:none}.screen.on{display:block}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+.status{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bad);margin-right:6px}.dot.on{background:var(--ok)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;font-size:16px;cursor:pointer;border:0;border-radius:14px;padding:14px;min-height:50px;background:var(--btn);color:#fff;font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+button.alt{background:var(--card);color:var(--ink);border:3px solid var(--bd)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tile{background:var(--card);color:var(--ink);padding:16px 8px;text-align:center;border:3px solid var(--bd)}
+.tile b{display:block;font-size:17px;margin-top:6px}.tile span{font-size:26px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip{flex:1;min-width:56px;padding:10px 0;font-size:22px;min-height:48px}
+.chip.sm{font-size:16px}
+.chip.sel{background:var(--gold);color:#1a1400;border-color:#1a1400}
+.view{height:140px;border-radius:12px;background:#3a2a1e;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.paper{width:84px;height:104px;background:#fff;color:#000;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:54px;font-weight:700}
+.brk{position:absolute;inset:12px 80px;border:3px solid var(--gold);border-radius:8px}
+.line{position:absolute;left:0;right:0;height:3px;background:#5dffa4;top:0;display:none;box-shadow:0 0 12px #5dffa4}
+.scanning .line{display:block;animation:sc 1.4s linear}
+@keyframes sc{from{top:0}to{top:100%}}
+.pipe .chip{font-size:13px;padding:6px 0;min-height:0;background:var(--soft);color:var(--sub);border:0}
+.pipe .chip.go{background:var(--btn);color:#fff}
+.res{background:#fff6cf;color:#3a2d00;border-radius:10px;padding:8px 10px;margin:8px 0;font-weight:700;min-height:38px}
+svg text{fill:var(--ink);font-size:12px;text-anchor:middle}
+svg .mn{fill:#0b1a6b;font-weight:700;font-size:13px}
+.f{fill:#ccd3f5;stroke:#0b1a6b;stroke-width:2}
+.f.v{fill:var(--gold);animation:vb .08s linear infinite}
+.rg{fill:none;stroke:var(--gold);stroke-width:3;opacity:0;transform-box:fill-box;transform-origin:center}
+.rg.v{animation:rp .6s ease-out infinite}
+@keyframes vb{0%{transform:translate(calc(var(--amp)*-1),0)}50%{transform:translate(var(--amp),1px)}100%{transform:translate(-1px,calc(var(--amp)*-1))}}
+@keyframes rp{from{transform:scale(1);opacity:.9}to{transform:scale(2.1);opacity:0}}
+.gb circle{fill:var(--btn);stroke:var(--gold);stroke-width:3}.gb text{fill:#fff;font-weight:700;font-size:16px}
+.live .gb{cursor:pointer}
+.bits{font-size:14px;color:var(--sub);text-align:center}
+.q{font-size:20px;font-weight:700;text-align:center;margin:4px 0}
+.rbs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.rb{border-radius:12px;background:var(--soft);padding:10px;text-align:center}
+.rb small{display:block;color:var(--sub)}.rb b{font-size:28px}
+.rb.pick{outline:3px solid var(--navy)}.rb.okc{background:#bfe9cf;color:#0b3a1d}.rb.badc{background:#f6c9c1;color:#4a1208}
+.fb{text-align:center;font-weight:700;min-height:44px;margin-top:6px}
+.bar{height:12px;border-radius:99px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px;text-align:left;border-bottom:1px solid var(--soft)}
+.m3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.m3 div{background:var(--soft);border-radius:10px;padding:8px 4px;font-size:12px;color:var(--sub);font-size:13px}.m3 b{display:block;font-size:16px;color:var(--ink)}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--soft)}
+nav button{background:none;color:var(--ink);border-radius:0;padding:14px 4px;font-size:15px;min-height:52px}
+nav button.on{color:var(--navy);background:var(--soft);box-shadow:inset 0 4px var(--gold)}
+@media(prefers-color-scheme:dark){nav button.on{color:#fff}}
+@media(prefers-reduced-motion:reduce){.scanning .line,.f.v,.rg.v{animation:none}}
+</style></head><body>
+<div class="phone">
+<header><h1>PalmoRead</h1><div class="hr"><span class="sim">Prototipe simulasi</span><button id="snd" aria-label="Suara getar">🔊</button></div></header>
+<main>
+<section id="s-home" class="screen on">
+ <div class="card status"><span><i class="dot" id="dot"></i><span id="bt">Sarung tangan belum terhubung</span></span><span id="bat"></span></div>
+ <button style="width:100%;margin-bottom:12px" id="conn">Hubungkan sarung tangan</button>
+ <div class="card"><b>Selamat datang, Bpk. Andi Pratama</b></div>
+ <div class="grid">
+  <button class="tile" data-go="learn"><span>📷</span><b>Modul Belajar</b></button>
+  <button class="tile" data-go="quiz"><span>🏆</span><b>Modul Kuis</b></button>
+  <button class="tile" data-go="rekap"><span>📊</span><b>Data &amp; Rekap</b></button>
+  <button class="tile" id="calib"><span>⚙️</span><b>Pengaturan</b></button>
+ </div>
+ <div class="card" id="cal" style="display:none;margin-top:12px"><b>Kalibrasi intensitas getar</b>
+  <input type="range" id="lvl" min="25" max="100" value="75" style="width:100%;margin:8px 0" aria-label="Intensitas getar">
+  <div class="bits" id="lvlt">Duty cycle PWM: 75%</div>
+  <button class="alt" style="width:100%;margin-top:8px" id="test">Uji getar</button></div>
+ <button class="alt" style="width:100%;margin:12px 0" id="demo">▶ Mode Demo (otomatis)</button>
+ <div class="card"><b>Target rancangan</b>
+  <div class="m3" style="margin-top:8px"><div><b>&gt; 90%</b>akurasi pindai</div><div><b>&lt; 300 ms</b>latensi BLE</div><div><b>≥ 4 jam</b>baterai aktif</div></div>
+  <p class="bits" style="margin:8px 0 0">Target desain, belum hasil uji.</p></div>
+</section>
+
+<section id="s-learn" class="screen">
+ <div class="card"><b>1. Pilih kategori</b><div class="chips" id="cats"></div>
+  <b>2. Pilih kartu ajar</b><div class="chips" id="chars"></div>
+  <div class="view" id="view"><div class="brk"></div><div class="paper" id="paper">?</div><div class="line"></div></div>
+  <button style="width:100%;margin-top:10px" id="scan">Pindai kartu</button>
+  <div class="chips pipe" id="pipe"><span class="chip">Grayscale</span><span class="chip">Threshold</span><span class="chip">Kontur</span><span class="chip">Klasifikasi</span></div>
+  <div class="res" id="res">Hasil pindai: -</div></div>
+ <div class="card"><div id="g1"></div><div class="bits" id="bits">Kode getar: -----</div>
+  <button class="alt" style="width:100%;margin-top:8px" id="resend">Kirim ulang getaran</button></div>
+</section>
+
+<section id="s-quiz" class="screen">
+ <div class="card" id="qsetup"><b>Pengaturan kuis</b>
+  <div class="chips" id="qcats"></div><div class="bits" style="text-align:left">Jumlah soal</div><div class="chips" id="qnum"></div>
+  <button style="width:100%;margin-top:6px" id="qstart">Mulai kuis</button></div>
+ <div class="card" id="qplay" style="display:none"><div class="bits" id="qn">Soal 1 dari 5</div>
+  <div class="q" id="qt">Meraba</div>
+  <div class="bits" id="timer">Waktu berjalan: 00:00</div>
+  <div class="fb" id="wait" style="min-height:0;margin:6px 0">Menunggu jawaban siswa…</div>
+  <div class="rbs"><div class="rb" id="rA"></div><div class="rb" id="rB"></div></div>
+  <div id="g2" class="live"></div>
+  <div class="fb" id="fb"></div>
+  <button class="alt" style="width:100%;display:none" id="next">Lanjutkan</button>
+  <p class="bits" style="margin:8px 0 0">Jawab: klik A/B di sarung tangan atau tekan A / B.</p></div>
+</section>
+
+<section id="s-rekap" class="screen">
+ <div class="card"><b>Syifa</b> · Kelas 1 (6 tahun)
+  <p style="margin:10px 0 4px">Akurasi: <b id="acc">-</b></p><div class="bar"><i id="accb" style="width:0"></i></div>
+  <p class="bits" style="text-align:left" id="avg">Rerata waktu respons: -</p></div>
+ <div class="card"><b>Riwayat sesi</b><table><thead><tr><th>Sesi</th><th>Skor</th><th>Status</th></tr></thead><tbody id="hist"></tbody></table>
+  <p class="bits" style="text-align:left;margin:8px 0 0">Data awal = contoh.</p></div>
+ <button class="alt" style="width:100%" id="reset">Reset data demo</button>
+</section>
+</main>
+<nav><button data-go="home" class="on">Beranda</button><button data-go="learn">Belajar</button><button data-go="quiz">Kuis</button><button data-go="rekap">Rekap</button></nav>
+</div>
+<script>
+const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const FN=['Ibu jari','Telunjuk','Tengah','Manis','Kelingking'];
+const CATS={Alfabet:{A:'10000',B:'11000',C:'10100',D:'10010',E:'10001'},Angka:{'1':'01000','2':'01100','3':'01010','4':'01001','5':'00110'},Hijaiyah:{'ا':'00100','ب':'00101','ت':'00011','ث':'11100','ج':'11010'}};
+const HN={'ا':'Alif','ب':'Ba','ت':'Ta','ث':'Tsa','ج':'Jim'};
+const nm=(c,k)=>c==='Hijaiyah'?k+' ('+HN[k]+')':k;
+const mot=b=>[...b].map((x,i)=>x==='1'?FN[i]:null).filter(Boolean).join(', ');
+const fmt=n=>n.toFixed(1).replace('.',',');
+let conn=false,snd=true,lvl=75,AC;
+// sarung tangan virtual
+const TIP=[[40,150],[95,68],[150,52],[205,68],[250,108]],BASE=[[85,175],[110,140],[150,140],[190,140],[225,150]];
+function glove(p){const L=(w,c)=>BASE.map((b,i)=>'<line x1="'+b[0]+'" y1="'+b[1]+'" x2="'+TIP[i][0]+'" y2="'+TIP[i][1]+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>').join('');
+ $(p).innerHTML+='<svg viewBox="0 0 300 250" role="img" aria-label="Sarung tangan virtual: lima motor getar di ujung jari dan dua tombol respons A dan B">'+L(36,'var(--line)')+L(31,'var(--hand)')
+ +'<rect x="80" y="120" width="175" height="115" rx="40" fill="var(--hand)" stroke="var(--line)" stroke-width="2.5"/>'
+ +TIP.map((t,i)=>'<circle class="rg" id="'+p+'r'+i+'" cx="'+t[0]+'" cy="'+t[1]+'" r="17"/><circle class="f" id="'+p+'m'+i+'" cx="'+t[0]+'" cy="'+t[1]+'" r="17"/><text class="mn" x="'+t[0]+'" y="'+(t[1]+5)+'">'+(i+1)+'</text><text x="'+t[0]+'" y="'+(t[1]-24)+'">'+FN[i]+'</text>').join('')
+ +'<g class="gb" data-b="A"><circle cx="140" cy="185" r="18"/><text x="140" y="191">A</text></g><g class="gb" data-b="B"><circle cx="195" cy="185" r="18"/><text x="195" y="191">B</text></g>'
+ +'<text x="168" y="222">Tombol respons fisik</text></svg>'}
+glove('g1');glove('g2');
+function setM(p,on,v){for(let i=0;i<5;i++){const a=v&&on.includes(i);$(p+'m'+i).classList.toggle('v',a);$(p+'r'+i).classList.toggle('v',a)}}
+function beep(ms,f){if(!snd)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.value=.02+lvl/100*.04;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+ms/1000)}catch(e){}}
+let vt=0;
+async function vib(p,bits,mode){const my=++vt,on=[...bits].map((b,i)=>b==='1'?i:-1).filter(i=>i>=0),c={char:[650,300,3,260],fast:[110,90,10,520],slow:[500,400,3,160]}[mode||'char'];
+ setM(p,on,false);
+ for(let k=0;k<c[2];k++){if(my!==vt)return false;setM(p,on,true);beep(c[0],c[3]);await sleep(c[0]);setM(p,on,false);await sleep(c[1])}
+ return my===vt}
+function stopV(){vt++;['g1','g2'].forEach(p=>setM(p,[],false))}
+$('snd').onclick=()=>{snd=!snd;$('snd').textContent=snd?'🔊':'🔇'};
+// navigasi
+function go(n){stopV();qtok++;clearInterval(tmr);playing=false;
+ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+n));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===n));
+ if(n==='rekap')rekap();if(n==='quiz')showSetup()}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('conn').onclick=async()=>{$('conn').disabled=true;$('bt').textContent='Mencari perangkat…';await sleep(1000);conn=true;$('dot').classList.add('on');$('bt').textContent='Terhubung · 118 ms (simulasi)';$('bat').textContent='🔋 95%';$('conn').style.display='none';if(learnShown())showBits(curBits())};
+$('calib').onclick=()=>{const c=$('cal');c.style.display=c.style.display==='none'?'block':'none'};
+$('lvl').oninput=e=>{lvl=+e.target.value;$('lvlt').textContent='Duty cycle PWM: '+lvl+'%';document.documentElement.style.setProperty('--amp',(1+lvl/100*2.5)+'px')};
+$('test').onclick=()=>{go('learn');vib('g1','11111','char')};
+// belajar
+let lc='Alfabet',cur=null;
+const learnShown=()=>$('s-learn').classList.contains('on'),curBits=()=>cur?CATS[lc][cur]:null;
+function drawLearn(){$('cats').innerHTML=Object.keys(CATS).map(c=>'<button class="chip sm alt'+(c===lc?' sel':'')+'" data-c="'+c+'">'+c+'</button>').join('');
+ $('chars').innerHTML=Object.keys(CATS[lc]).map(k=>'<button class="chip alt'+(k===cur?' sel':'')+'" data-k="'+k+'">'+k+'</button>').join('')}
+function resetRes(){$('res').textContent='Hasil pindai: -';$('bits').textContent='Kode getar: -----';document.querySelectorAll('#pipe .chip').forEach(c=>c.classList.remove('go'))}
+function setCat(c){stopV();lc=c;cur=null;$('paper').textContent='?';resetRes();drawLearn()}
+function pick(k){stopV();cur=k;$('paper').textContent=k;resetRes();drawLearn()}
+$('cats').onclick=e=>{const b=e.target.closest('button');if(b)setCat(b.dataset.c)};
+$('chars').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.k)};
+function showBits(b){if(!b)return;$('bits').textContent='Kode '+b+' · '+mot(b)}
+async function scan(){if(!cur){$('res').textContent='Pilih kartu ajar dulu.';return}
+ stopV();$('scan').disabled=true;$('view').classList.add('scanning');const ch=[...document.querySelectorAll('#pipe .chip')];ch.forEach(c=>c.classList.remove('go'));
+ for(const c of ch){await sleep(350);c.classList.add('go')}
+ await sleep(300);$('view').classList.remove('scanning');
+ const b=CATS[lc][cur];$('res').textContent='Hasil pindai: '+nm(lc,cur)+' ('+lc.toLowerCase()+')';showBits(b);$('scan').disabled=false;
+ await vib('g1',b,'char')}
+$('scan').onclick=scan;
+$('resend').onclick=()=>{if(cur)vib('g1',CATS[lc][cur],'char')};
+// kuis
+let qc='Alfabet',qn=5,qs=[],qi=0,score=0,times=[],t0=0,tmr,answered=false,qtok=0,playing=false;
+function showSetup(){playing=false;$('qsetup').style.display='block';$('qplay').style.display='none';
+ $('qcats').innerHTML=Object.keys(CATS).map(c=>'<button class="chip sm alt'+(c===qc?' sel':'')+'" data-c="'+c+'">'+c+'</button>').join('');
+ $('qnum').innerHTML=[5,10].map(n=>'<button class="chip sm alt'+(n===qn?' sel':'')+'" data-n="'+n+'">'+n+' soal'+(n===5?' (cepat)':'')+'</button>').join('')}
+$('qcats').onclick=e=>{const b=e.target.closest('button');if(b){qc=b.dataset.c;showSetup()}};
+$('qnum').onclick=e=>{const b=e.target.closest('button');if(b){qn=+b.dataset.n;showSetup()}};
+function startQuiz(){const ks=Object.keys(CATS[qc]);let pool=[];while(pool.length<qn)pool=pool.concat([...ks].sort(()=>Math.random()-.5));
+ qs=pool.slice(0,qn).map(k=>{const o=ks.filter(x=>x!==k)[Math.floor(Math.random()*(ks.length-1))];const a=Math.random()<.5?'A':'B';return{k,o,a,cA:a==='A'?k:o,cB:a==='A'?o:k}});
+ qi=0;score=0;times=[];playing=true;$('qsetup').style.display='none';$('qplay').style.display='block';ask()}
+$('qstart').onclick=startQuiz;
+function ask(){const q=qs[qi];answered=false;const my=++qtok;$('qn').textContent='Soal '+(qi+1)+' dari '+qs.length;
+ $('qt').textContent='Meraba “'+nm(qc,q.k)+'”';
+ $('wait').textContent='Menunggu jawaban siswa…';$('fb').textContent='';$('next').style.display='none';
+ ['A','B'].forEach(x=>{const e=$('r'+x);e.className='rb';e.innerHTML='<small>Tombol '+x+'</small><b>'+q['c'+x]+'</b>'});
+ t0=Date.now();clearInterval(tmr);tmr=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('timer').textContent='Waktu berjalan: '+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},200);
+ (async()=>{while(my===qtok&&!answered){if(!(await vib('g2',CATS[qc][q.k],'char')))return;await sleep(1400)}})()}
+function press(x){if(!playing||answered)return;answered=true;qtok++;clearInterval(tmr);const q=qs[qi],dt=(Date.now()-t0)/1000;times.push(dt);const ok=x===q.a;if(ok)score++;
+ $('r'+x).classList.add('pick',ok?'okc':'badc');if(!ok)$('r'+q.a).classList.add('okc');
+ $('wait').textContent='';$('fb').style.color=ok?'var(--ok)':'var(--bad)';
+ $('fb').innerHTML='TERBACA: '+x+' ('+(ok?'BENAR':'SALAH')+') · '+fmt(dt)+' dtk<br><span style="font-weight:400">'+(ok?'Getar cepat: benar':'Getar pelan · jawaban: '+q.a)+'</span>';
+ $('next').style.display='block';$('next').textContent=qi<qs.length-1?'Lanjutkan':'Lihat rekap';vib('g2','11111',ok?'fast':'slow')}
+document.querySelectorAll('#g2 .gb').forEach(g=>g.onclick=()=>press(g.dataset.b));
+$('next').onclick=()=>{if(qi<qs.length-1){qi++;ask()}else{hist.unshift({n:'Kuis '+qc,d:new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),s:Math.round(score/qs.length*100),acc:score/qs.length,avg:times.reduce((a,b)=>a+b,0)/times.length});go('rekap')}};
+document.addEventListener('keydown',e=>{if(!$('s-quiz').classList.contains('on'))return;const k=e.key.toUpperCase();if(k==='A'||k==='B')press(k);if(e.key==='Enter'&&$('next').style.display==='block')$('next').click()});
+// rekap
+const SEED=()=>[{n:'Kuis Alfabet',d:'12 Oktober 2026',s:90,acc:.9,avg:1.8},{n:'Kuis Angka',d:'12 Oktober 2026',s:80,acc:.8,avg:null}];
+let hist=SEED();
+function rekap(){const h=hist[0];$('acc').textContent=h?Math.round(h.acc*100)+'%':'-';$('accb').style.width=h?h.acc*100+'%':'0';
+ $('avg').textContent='Rerata waktu respons: '+(h&&h.avg!=null?fmt(h.avg)+' detik':'-');
+ $('hist').innerHTML=hist.map(x=>'<tr><td>'+x.n+'<br><small style="color:var(--sub)">'+x.d+'</small></td><td>'+x.s+'</td><td>Selesai</td></tr>').join('')}
+$('reset').onclick=()=>{hist=SEED();rekap()};
+// mode demo
+let demoOn=false;const w=async ms=>{await sleep(ms);if(!demoOn)throw 0};
+$('demo').onclick=async()=>{if(demoOn){demoOn=false;return}
+ demoOn=true;$('demo').textContent='■ Hentikan demo';hist=SEED();
+ try{go('home');await w(1500);if(!conn){$('conn').click();await w(2000)}
+  go('learn');await w(1000);setCat('Alfabet');pick('A');await w(800);await scan();await w(1200);
+  setCat('Hijaiyah');pick('ب');await w(800);await scan();await w(1200);
+  go('quiz');await w(1000);qc='Alfabet';qn=5;showSetup();await w(900);startQuiz();
+  for(let i=0;i<5;i++){await w(3200);const q=qs[i];press(i===2?(q.a==='A'?'B':'A'):q.a);await w(3200);$('next').click()}
+  await w(2500)}catch(e){}
+ demoOn=false;$('demo').textContent='▶ Mode Demo (otomatis)'};
+drawLearn();showSetup();rekap();
+</script></body></html>
